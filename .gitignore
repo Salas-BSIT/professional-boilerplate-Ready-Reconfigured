@@ -1,0 +1,9 @@
+node_modules/
+dist/
+logs/
+.env
+
+# Generated frontend/build artifacts
+**/node_modules/
+**/.angular/
+auth-frontend/dist/

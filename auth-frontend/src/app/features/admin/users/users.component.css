@@ -1,0 +1,74 @@
+:host { display:block; }
+.admin-welcome { display:flex; align-items:center; justify-content:space-between; gap:20px; }
+.admin-welcome h2 { margin:0 0 8px; }
+.admin-welcome p { margin:0; }
+.eyebrow { color:#667eea !important; font-size:10px !important; font-weight:700; letter-spacing:1.2px; margin-bottom:8px !important; }
+.admin-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+.stat-card { margin-bottom:24px; padding:20px 24px; }
+.stat-card span { display:block; color:#718096; font-size:12px; margin-bottom:8px; }
+.stat-card strong { color:#2d3748; font-size:25px; }
+.user-form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.admin-controls { justify-content:flex-end; }
+.role-label,.account-status { display:inline-block; padding:4px 9px; border-radius:20px; background:#edf2f7; color:#4a5568; font-size:11px; text-transform:capitalize; }
+.role-label.admin-role { color:#4c51bf; background:#e9eaff; }
+.account-status { color:#276749; background:#c6f6d5; }
+.account-status.inactive { color:#9b2c2c; background:#fed7d7; }
+.row-actions button { margin-bottom:4px; }
+@media(max-width:700px) { .admin-stats { gap:10px; } .stat-card { padding:16px; } }
+@media(max-width:480px) { .admin-welcome { align-items:flex-start; flex-direction:column; } .admin-stats { grid-template-columns:1fr; gap:0; } .user-form-grid { grid-template-columns:1fr; } .row-actions { white-space:normal; min-width:130px; } }
+
+/* Admin User Management uses its own Angular component scope, so shared
+   dashboard layout styles must also be defined here. */
+.dashboard { min-height:100vh; background:#f7fafc; color:#2d3748; }
+.dashboard-header { min-height:60px; padding:0 24px; display:flex; align-items:center; justify-content:space-between; gap:20px; background:#fff; border-bottom:1px solid #e2e8f0; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+.header-left { display:flex; align-items:center; gap:28px; min-height:60px; }
+.dashboard-header h1 { margin:0; color:#2d3748; font-size:20px; font-weight:700; }
+.top-nav { height:60px; display:flex; align-items:stretch; gap:18px; }
+.top-nav button { border:0; border-bottom:2px solid transparent; padding:0 4px; background:transparent; color:#718096; font-size:13px; cursor:pointer; }
+.top-nav button.active { color:#596bd8; border-bottom-color:#667eea; }
+.user-info { display:flex; align-items:center; gap:14px; color:#4a5568; font-size:12px; }
+.logout-btn { width:auto !important; min-width:76px; padding:10px 20px; }
+.dashboard-content { width:100%; max-width:1400px; margin:40px auto; padding:0 20px; }
+.welcome-card,.info-card,.task-list-card { background:#fff; border-radius:12px; padding:32px 28px; margin-bottom:24px; box-shadow:0 2px 8px rgba(0,0,0,.09); }
+.welcome-card h2 { margin:0 0 18px; color:#2d3748; font-size:21px; }
+.welcome-card p { margin:0 0 10px; color:#4a5568; font-size:14px; }
+.btn { display:inline-flex; align-items:center; justify-content:center; border:0; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; transition:background .2s,opacity .2s; }
+.btn-primary { background:#667eea; color:#fff; }
+.btn-primary:hover:not(:disabled) { background:#5568d3; }
+.btn-secondary { background:#e2e8f0; color:#2d3748; }
+.btn-secondary:hover:not(:disabled) { background:#cbd5e0; }
+.btn:disabled { opacity:.6; cursor:not-allowed; }
+.dashboard-action { width:auto; margin-top:8px; min-width:120px; }
+.list-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:18px; }
+.list-heading h3 { margin:0 0 5px; font-size:18px; color:#2d3748; }
+.list-heading p { margin:0; font-size:12px; color:#718096; }
+.list-actions { display:flex; gap:8px; }
+.compact-btn { width:auto; padding:9px 15px; font-size:12px; }
+.task-form-card { margin:20px 0; padding:20px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; }
+.task-form-card h3 { margin:0 0 16px; font-size:16px; color:#2d3748; }
+.task-form-grid { display:grid; gap:14px; }
+.task-form-grid label { display:flex; flex-direction:column; gap:6px; color:#4a5568; font-size:12px; font-weight:600; min-width:0; }
+.task-form-grid input,.task-form-grid select,.task-search { display:block; width:100%; min-width:0; padding:10px 11px; border:1px solid #cbd5e0; border-radius:6px; background:#fff; color:#2d3748; font:inherit; font-size:13px; }
+.task-form-grid input:focus,.task-form-grid select:focus,.task-search:focus { outline:none; border-color:#667eea; box-shadow:0 0 0 2px rgba(102,126,234,.12); }
+.user-form-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.form-buttons { display:flex; flex-wrap:wrap; gap:9px; margin-top:16px; }
+.form-submit,.cancel-btn { width:auto; padding:10px 16px; font-size:12px; }
+.task-controls { display:flex; justify-content:space-between; gap:14px; align-items:center; margin:14px 0 18px; }
+.task-search { max-width:320px; }
+.table-wrap { width:100%; overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:12px; }
+th { text-align:left; color:#718096; font-weight:600; background:#f7fafc; padding:11px; white-space:nowrap; }
+td { padding:12px 11px; border-bottom:1px solid #edf2f7; color:#4a5568; vertical-align:middle; }
+.task-title-cell strong { display:block; color:#2d3748; }
+.task-title-cell small { display:block; max-width:320px; color:#718096; margin-top:4px; overflow-wrap:anywhere; }
+.row-actions { white-space:nowrap; }
+.row-actions button { border:0; background:transparent; color:#596bd8; cursor:pointer; font-weight:600; margin:0 10px 4px 0; font-size:12px; }
+.row-actions .delete-action { color:#e53e3e; }
+.empty-state { text-align:center; color:#718096; padding:34px 12px; font-size:12px; }
+@media(max-width:900px) { .user-form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:700px) { .dashboard-header { padding:0 14px; }.header-left { gap:14px; }.dashboard-header h1 { font-size:17px; }.top-nav { gap:10px; }.user-info { gap:7px; }.dashboard-content { margin:22px auto; padding:0 12px; }.welcome-card,.info-card { padding:24px 20px; }.task-list-card { padding:18px; }.task-controls { align-items:stretch; flex-direction:column; }.task-search { max-width:none; } }
+@media(max-width:480px) { .dashboard-header { flex-wrap:wrap; padding:8px 12px; }.header-left { min-height:42px; }.top-nav { height:42px; }.user-info { width:100%; justify-content:flex-end; }.user-form-grid { grid-template-columns:1fr; }.list-heading { align-items:flex-start; flex-direction:column; }.list-actions { width:100%; }.compact-btn { flex:1; } }
+
+/* Keep the Admin User Management records inside a scrollable card. */
+.task-list-card .table-wrap { max-height: min(58vh, 560px); min-height: 140px; overflow: auto; border:1px solid #e2e8f0; border-radius:8px; }
+.task-list-card .table-wrap thead th { position:sticky; top:0; z-index:2; box-shadow:0 1px 0 #e2e8f0; }

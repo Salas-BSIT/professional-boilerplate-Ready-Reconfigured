@@ -1,0 +1,162 @@
+<div class="dashboard">
+  <header class="dashboard-header">
+    <div class="header-left">
+      <h1>Dashboard</h1>
+      <nav class="top-nav" aria-label="Main navigation">
+        <button [class.active]="activeView === 'dashboard'" (click)="showOverview()">Overview</button>
+        <button [class.active]="activeView === 'tasks'" (click)="showTasks()">Tasks</button>
+        @if (currentUser()?.role === 'admin') { <button type="button" (click)="openAdminUsers()">Users</button> }
+      </nav>
+    </div>
+    <div class="user-info">
+      @if (currentUser(); as user) { <span>{{ user.name }} · {{ user.role || 'User' }}</span> }
+      <button type="button" (click)="logout()" class="btn btn-secondary logout-btn">Logout</button>
+    </div>
+  </header>
+
+  <main class="dashboard-content">
+    @if (activeView === 'dashboard') {
+      <section class="welcome-card">
+        <h2>Welcome to Your Dashboard</h2>
+        @if (currentUser(); as user) {
+          <p>You are logged in as <strong>{{ user.email }}</strong></p>
+          <p>Role: <strong>{{ user.role || 'User' }}</strong></p>
+          <p>Age: {{ user.age ?? 'Not provided' }}</p>
+          <p>Account created: {{ user.createdAt | date:'medium' }}</p>
+        }
+        <section class="profile-edit">
+          <div class="profile-edit-heading"><h3>Edit Your Overview</h3><button type="button" class="btn btn-secondary compact-btn" (click)="toggleProfileEditor()" [attr.aria-expanded]="showProfileEditor">{{ showProfileEditor ? 'Hide' : 'View / Edit' }}</button></div>
+          @if (showProfileEditor) {
+          @if (profileError) { <div class="alert alert-error">{{ profileError }}</div> }
+          @if (profileNotice) { <div class="alert alert-success">{{ profileNotice }}</div> }
+          <form (ngSubmit)="saveProfile()" class="profile-form">
+            <label>Name<input name="profileName" [(ngModel)]="profileForm.name" required minlength="2" maxlength="100"></label>
+            <label>Age<input name="profileAge" type="number" [(ngModel)]="profileForm.age" min="13" max="120"></label>
+            <label>Gender<select name="profileGender" [(ngModel)]="profileForm.gender"><option value="">Prefer not to say</option><option>Male</option><option>Female</option><option>Other</option></select></label>
+            <button class="btn btn-primary dashboard-action" type="submit" [disabled]="profileSaving">{{ profileSaving ? 'Saving...' : 'Save Overview' }}</button>
+          </form>
+          <section class="password-change-section">
+            <h4>Change Password</h4>
+            @if (passwordError) { <div class="alert alert-error">{{ passwordError }}</div> }
+            @if (passwordNotice) { <div class="alert alert-success">{{ passwordNotice }}</div> }
+            <form (ngSubmit)="changePassword()" class="password-form">
+              <label>Current password<input name="currentPassword" type="password" [(ngModel)]="passwordForm.currentPassword" autocomplete="current-password" required></label>
+              <label>New password<input name="newPassword" type="password" [(ngModel)]="passwordForm.newPassword" autocomplete="new-password" minlength="8" required></label>
+              <label>Confirm new password<input name="confirmPassword" type="password" [(ngModel)]="passwordForm.confirmPassword" autocomplete="new-password" minlength="8" required></label>
+              <button class="btn btn-primary dashboard-action" type="submit" [disabled]="passwordSaving">{{ passwordSaving ? 'Updating...' : 'Change Password' }}</button>
+            </form>
+          </section>
+          }
+        </section>
+        <button type="button" class="btn btn-primary dashboard-action" (click)="showTasks()">Open Tasks</button>
+      </section>
+
+      <section class="info-card auth-status-card">
+        <h3>Your Authentication Status</h3>
+        <ul>
+          <li>✓ JWT Token stored in reactive Signal memory</li>
+          <li>✓ Protected routes enforced by Auth &amp; Admin Guards</li>
+          <li>✓ Automatic Bearer token attachment via Interceptor</li>
+        </ul>
+      </section>
+    } @else {
+      <section class="task-page">
+        <div class="task-page-heading"><h2>Task Management</h2></div>
+
+        <section class="task-list-card">
+          <div class="list-heading">
+            <div>
+              <h3>{{ currentUser()?.role === 'admin' ? 'All Users’ Tasks' : 'My Tasks' }}</h3>
+              <p>{{ tasks.length }} total · {{ count('Pending') }} pending · {{ count('Completed') }} done</p>
+            </div>
+            <div class="list-actions">
+              <button type="button" class="btn btn-primary compact-btn" (click)="openNewTask()">New Task</button>
+              <button type="button" class="btn btn-secondary compact-btn" (click)="summarizeTasks()" [disabled]="summarizing">{{ summarizing ? 'Summarizing...' : 'Summarize with AI' }}</button>
+              <button type="button" class="btn btn-secondary compact-btn" (click)="loadTasks()" [disabled]="loading">Refresh</button>
+            </div>
+          </div>
+
+          @if (showTaskForm) {
+            <section class="task-form-card">
+              <h3>{{ editingId ? 'Edit Task' : 'Create New Task' }}</h3>
+              <form (ngSubmit)="submitTask()">
+                <div class="task-form-grid">
+                  <label>Title
+                    <input name="title" [(ngModel)]="form.title" placeholder="e.g. Complete Module 1.1" maxlength="150" required>
+                    <small class="field-hint">Task title is required.</small>
+                  </label>
+                  <label>Priority
+                    <select name="priority" [(ngModel)]="form.priority"><option>Low</option><option>Medium</option><option>High</option></select>
+                  </label>
+                  <label>Due Date (optional)
+                    <input type="date" name="dueDate" [(ngModel)]="form.dueDate">
+                  </label>
+                  <label class="description-field">Description (optional)
+                    <textarea name="description" [(ngModel)]="form.description" rows="3" placeholder="Add task details..."></textarea>
+                  </label>
+                </div>
+                <div class="form-buttons">
+                  <button class="btn btn-primary form-submit" type="submit" [disabled]="saving">{{ saving ? 'Saving...' : (editingId ? 'Update Task' : 'Create Task') }}</button>
+                  <button class="btn btn-secondary cancel-btn" type="button" (click)="closeTaskForm()">Cancel</button>
+                </div>
+              </form>
+            </section>
+          }
+
+          @if (error) { <div class="alert alert-error">{{ error }}</div> }
+          @if (notice) { <div class="alert alert-success">{{ notice }}</div> }
+
+          @if (summarizing || aiSummary || summaryError) {
+            <section class="ai-summary-card" aria-live="polite">
+              <div class="ai-summary-heading">
+                <div><h3>AI Task Summary</h3><p>Analyzing your currently filtered tasks with AI.</p></div>
+                @if (!summarizing) { <button type="button" class="summary-close" (click)="dismissSummary()" aria-label="Close summary">×</button> }
+              </div>
+              @if (summarizing) {
+                <div class="summary-loading"><span class="summary-spinner"></span><span>Generating overview, priority focus, and next-step ideas...</span></div>
+              } @else if (summaryError) {
+                <div class="alert alert-error">{{ summaryError }}</div>
+                @if (summaryError.includes('OPENAI_API_KEY')) { <p class="ai-privacy-note">To enable this feature, add your OpenAI API key as OPENAI_API_KEY in your backend environment variables, then restart or redeploy the server.</p> }
+              } @else {
+                <p class="summary-count">Summary based on {{ summaryTaskCount }} task(s).</p>
+                <div class="ai-summary-content">{{ aiSummary }}</div>
+              }
+              <p class="ai-privacy-note">Task titles and descriptions are sent to the AI provider configured by the application to generate this summary.</p>
+            </section>
+          }
+
+          <div class="task-controls">
+            <input class="task-search" [(ngModel)]="search" placeholder="Search tasks..." aria-label="Search tasks">
+            <div class="filter-buttons">
+              @for (f of ['All', 'Pending', 'In Progress', 'Completed']; track f) {
+                <button type="button" [class.selected]="filter === f" (click)="filter = $any(f)">{{ f }}</button>
+              }
+            </div>
+          </div>
+
+          @if (loading) { <div class="empty-state">Loading your tasks...</div> }
+          @else if (!visibleTasks.length) {
+            <div class="empty-state">{{ search || filter !== 'All' ? 'No tasks found. Try another search or filter.' : 'No tasks found. Create a new task to get started.' }}</div>
+          } @else {
+            <div class="table-wrap">
+              <table>
+                <thead><tr>@if (currentUser()?.role === 'admin') { <th>Owner ID</th> }<th>Title</th><th>Priority</th><th>Status</th><th>Due Date</th><th>Actions</th></tr></thead>
+                <tbody>
+                  @for (task of visibleTasks; track task.id) {
+                    <tr>
+                      @if (currentUser()?.role === 'admin') { <td>#{{ task.userId }}</td> }<td class="task-title-cell"><strong>{{ task.title }}</strong>@if (task.description) { <small>{{ task.description }}</small> }</td>
+                      <td><span [class]="'priority ' + task.priority.toLowerCase()">{{ task.priority }}</span></td>
+                      <td><select class="status-select" [ngModel]="task.status" (ngModelChange)="updateStatus(task, $event)" [name]="'status-' + task.id"><option>Pending</option><option>In Progress</option><option>Completed</option></select></td>
+                      <td>{{ task.dueDate ? (task.dueDate | date:'mediumDate') : '—' }}</td>
+                      <td class="row-actions"><button type="button" (click)="editTask(task)">Edit</button><button type="button" class="delete-action" (click)="deleteTask(task)">Delete</button></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </section>
+      </section>
+    }
+  </main>
+</div>

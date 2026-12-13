@@ -1,0 +1,48 @@
+<div class="dashboard">
+  <header class="dashboard-header">
+    <div class="header-left">
+      <h1>Dashboard</h1>
+      <nav class="top-nav" aria-label="Main navigation">
+        <button type="button" (click)="backToDashboard()">Overview</button>
+        <button type="button" (click)="backToTasks()">Tasks</button>
+        <button type="button" class="active">Users</button>
+      </nav>
+    </div>
+    <div class="user-info">
+      @if (currentUser(); as user) { <span>{{ user.name }} · Admin</span> }
+      <button type="button" class="btn btn-secondary logout-btn" (click)="logout()">Logout</button>
+    </div>
+  </header>
+  <main class="dashboard-content">
+    <section class="welcome-card admin-welcome">
+      <div><p class="eyebrow">ADMINISTRATION</p><h2>User Management</h2><p>Manage registered accounts, account access, and user details.</p></div>
+      <button type="button" class="btn btn-primary dashboard-action" (click)="openCreate()">Add User</button>
+    </section>
+    <section class="admin-stats">
+      <article class="info-card stat-card"><span>Total users</span><strong>{{ users.length }}</strong></article>
+      <article class="info-card stat-card"><span>Active accounts</span><strong>{{ activeCount }}</strong></article>
+      <article class="info-card stat-card"><span>Administrators</span><strong>{{ adminCount }}</strong></article>
+    </section>
+    <section class="task-list-card">
+      <div class="list-heading"><div><h3>All Users</h3><p>{{ filteredUsers.length }} account(s) shown</p></div><div class="list-actions"><button type="button" class="btn btn-secondary compact-btn" (click)="loadUsers()" [disabled]="loading">Refresh</button><button type="button" class="btn btn-primary compact-btn" (click)="openCreate()">Add User</button></div></div>
+      @if (error) { <div class="alert alert-error">{{ error }}</div> }
+      @if (notice) { <div class="alert alert-success">{{ notice }}</div> }
+      @if (showForm) {
+        <section class="task-form-card"><h3>{{ editingId ? 'Edit User' : 'Create User' }}</h3>
+          <form (ngSubmit)="saveUser()"><div class="task-form-grid user-form-grid">
+            <label>Full name<input name="name" [(ngModel)]="form.name" required maxlength="100" placeholder="User name"></label>
+            <label>Email address<input name="email" type="email" [(ngModel)]="form.email" required placeholder="user@example.com"></label>
+            <label>{{ editingId ? 'Change password (optional)' : 'Temporary password' }}<input name="password" type="password" [(ngModel)]="form.password" [required]="!editingId" minlength="8" placeholder="At least 8 characters"></label>
+            <label>Age (optional)<input name="age" type="number" [(ngModel)]="form.age" min="13" max="120"></label><label>Account role<select name="role" [(ngModel)]="form.role" [disabled]="editingId === currentUser()?.id"><option value="user">User</option><option value="admin">Administrator</option></select></label><label>Gender<select name="gender" [(ngModel)]="form.gender"><option value="">Prefer not to say</option><option>Male</option><option>Female</option><option>Other</option></select></label>
+          </div><div class="form-buttons"><button class="btn btn-primary form-submit" type="submit" [disabled]="saving">{{ saving ? 'Saving...' : (editingId ? 'Save Changes' : 'Create User') }}</button><button class="btn btn-secondary cancel-btn" type="button" (click)="closeForm()">Cancel</button></div></form>
+        </section>
+      }
+      <div class="task-controls admin-controls"><input class="task-search" [(ngModel)]="search" placeholder="Search by name or email..." aria-label="Search users"></div>
+      @if (loading) { <div class="empty-state">Loading users...</div> }
+      @else if (!filteredUsers.length) { <div class="empty-state">{{ search ? 'No users match your search.' : 'No users found.' }}</div> }
+      @else { <div class="table-wrap"><table><thead><tr><th>User</th><th>Role</th><th>Status</th><th>Verification</th><th>Joined</th><th>Actions</th></tr></thead><tbody>
+        @for (user of filteredUsers; track user.id) { <tr><td class="task-title-cell"><strong>{{ user.name }}</strong><small>{{ user.email }} · ID #{{ user.id }}</small></td><td><span class="role-label" [class.admin-role]="user.role === 'admin'">{{ user.role }}</span></td><td><span class="account-status" [class.inactive]="!user.isActive">{{ user.isActive ? 'Active' : 'Inactive' }}</span></td><td><span class="account-status" [class.inactive]="!user.isVerified">{{ user.isVerified ? 'Verified' : 'Unverified' }}</span></td><td>{{ user.createdAt | date:'mediumDate' }}</td><td class="row-actions"><button type="button" (click)="editUser(user)">Edit</button>@if (!user.isVerified) { <button type="button" (click)="verifyUser(user)">Verify</button> }<button type="button" (click)="toggleStatus(user)">{{ user.isActive ? 'Deactivate' : 'Activate' }}</button><button type="button" class="delete-action" (click)="deleteUser(user)">Delete</button></td></tr> }
+      </tbody></table></div> }
+    </section>
+  </main>
+</div>
